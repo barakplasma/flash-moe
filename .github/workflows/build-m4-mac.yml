@@ -17,6 +17,8 @@ jobs:
     name: Build on Apple M4
     runs-on: macos-15
     # macos-15 uses Apple M4 hardware on GitHub-hosted runners
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout
@@ -30,12 +32,27 @@ jobs:
         working-directory: metal_infer
         run: make chat
 
-      - name: Upload binaries
+      - name: Zip binaries
+        run: |
+          zip flash-moe-m4.zip metal_infer/metal_infer metal_infer/infer metal_infer/chat
+
+      - name: Upload artifact (PRs)
+        if: github.event_name == 'pull_request'
         uses: actions/upload-artifact@v4
         with:
           name: flash-moe-m4-${{ github.sha }}
-          path: |
-            metal_infer/metal_infer
-            metal_infer/infer
-            metal_infer/chat
-          retention-days: 14
+          path: flash-moe-m4.zip
+
+      - name: Create or update release
+        if: github.event_name != 'pull_request'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: build-latest
+          name: Latest M4 Build
+          body: |
+            Automated build from commit ${{ github.sha }} on Apple M4.
+
+            Binaries: `metal_infer`, `infer`, `chat`
+          prerelease: true
+          make_latest: false
+          files: flash-moe-m4.zip
