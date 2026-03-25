@@ -1,4 +1,4 @@
-# Makefile for metal_infer — Pure C/Metal MoE inference engine
+# Makefile for metal_infer — Pure C/Metal MoE inference engine (M4 Mac)
 #
 # Targets:
 #   make          — build metal_infer binary
